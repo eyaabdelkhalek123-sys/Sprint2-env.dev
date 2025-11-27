@@ -14,23 +14,34 @@ import { Auth } from '../services/auth';
 })
 export class Films implements OnInit {
 
-  films : Film[]; //le tableau de films 
+  films: Film[] = [];
 
   constructor(private filmService : FilmService,
               public authService: Auth)
   {
-      this.films = filmService.listeFilm();
+      this.filmService.listeFilm().subscribe(f => {
+      this.films = f;
+      });
   }
-
-  supprimerFilm(f: Film) 
-  { 
-    //console.log(f); 
-    let conf = confirm("Etes-vous sûr ?"); 
+   ngOnInit(): void { 
+    this.chargerFilms(); 
+  } 
+ 
+  chargerFilms(){ 
+      this.filmService.listeFilm().subscribe(fils => { 
+        console.log(fils); 
+        this.films = fils; 
+      });  
+    } 
+ 
+  supprimerFilm(f:Film) 
+    { 
+      let conf = confirm("Etes-vous sûr ?"); 
       if (conf) 
-        this.filmService.supprimerFilm(f);
-   } 
-
-  ngOnInit(): void {
-    
-  }
+      this.filmService.supprimerFilm(f.idFilm).subscribe(() => { 
+        console.log("Film supprimé"); 
+        this.chargerFilms(); 
+           }); 
+    }
 }
+

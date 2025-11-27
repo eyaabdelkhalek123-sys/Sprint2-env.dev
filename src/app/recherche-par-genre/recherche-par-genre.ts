@@ -13,6 +13,7 @@ import { Auth } from '../services/auth';
   templateUrl: './recherche-par-genre.html',
   styles: ``
 })
+
 export class RechercheParGenre implements OnInit{
 
   films! :Film[];
@@ -25,25 +26,29 @@ export class RechercheParGenre implements OnInit{
   ){}
 
   ngOnInit(): void {
-    this.genres = this.filmService.listeGenres();
-    this.films = this.filmService.listeFilm();
+    this.filmService.listeGenres().subscribe(gens => {
+      this.genres = gens._embedded.genres;});
+        this.filmService.listeFilm().subscribe(f => {
+          this.films = f;});
   }
 
-  onChange()
-  {
-    console.log(this.IdGenre);
-    this.films = this.filmService.rechercheParGenre(this.IdGenre);
-  }
+  onChange() { 
+    this.filmService.rechercherParGenre(this.IdGenre). 
+      subscribe(fils =>{this.films=fils}); 
+    } 
 
-  supprimerFilm(f: Film) 
-  { 
-    console.log(f); 
-    let conf = confirm("Etes-vous sûr ?"); 
-      if (conf) 
-        this.filmService.supprimerFilm(f);
-        this.films = this.filmService.rechercheParGenre(this.IdGenre); //pour actualiser le tab automatiquement
-        this.router.navigate(['films']);
-   } 
+   supprimerFilm(f: Film) {
+  const conf = confirm("Etes-vous sûr ?");
+
+  if (conf) {
+    this.filmService.supprimerFilm(f.idFilm).subscribe(() => {
+      this.filmService.rechercherParGenre(this.IdGenre).subscribe(fils => {
+        this.films = fils;
+      });
+    });
+  }
+}
+
 
    updateFilm( fil: Film) 
     { 

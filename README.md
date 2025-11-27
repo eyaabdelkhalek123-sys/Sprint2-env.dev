@@ -70,3 +70,4 @@ For more information on using the Angular CLI, including detailed command refere
 "# angular_tp.9" 
 "# angular_atelier.10" 
 "# atelier.10_angular" 
+"# angular_Frontend.MiniProjet" 

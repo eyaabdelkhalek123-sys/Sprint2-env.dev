@@ -12,24 +12,22 @@
                         <th>Genre</th>
                         <th>Date de Sortie</th> 
                         <th>IMDb</th> 
-                        <th>e-mail</th>
                     </tr>
                     }
                 </thead>
-                @for (movie of films; track movie.nom) 
+                @for (movie of films; track movie.nomFilm) 
                 {
                     <tbody> 
                         <tr> 
                             <td>{{$index+1}}</td>
-                            <td>{{movie.id}}</td> 
-                            <td>{{movie.nom}}</td> 
-                            <td>{{movie.genre.nomgen}}</td>
-                            <td>{{movie.datesortie | date:'dd/MM/yyyy'}}</td>   
-                            <td>{{movie.rating}}</td>  
-                            <td>{{movie.email}}</td>
+                            <td>{{movie.idFilm}}</td> 
+                            <td>{{movie.nomFilm}}</td> 
+                            <td>{{movie.genre.nomGen}}</td>
+                            <td>{{movie.dateSortie | date:'dd/MM/yyyy'}}</td>   
+                            <td>{{movie.rateFilm}}</td>  
                             @if(authService.isAdmin()) { 
                                 <td><a class="btn btn-danger" (click)="supprimerFilm(movie)">Supprimer</a></td>  
-                                <td><a class="btn btn-success" [routerLink]="['/update-film',movie.id]">Modifier</a></td> 
+                                <td><a class="btn btn-success" [routerLink]="['/update-film',movie.idFilm]">Modifier</a></td> 
                             }
                         </tr> 
                     </tbody> 

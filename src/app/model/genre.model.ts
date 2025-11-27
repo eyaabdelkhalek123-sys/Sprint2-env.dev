@@ -1,5 +1,6 @@
 export class Genre 
 { 
-    idgen! : number | null;
-    nomgen! : string; 
+    idGen! : number | null;
+    nomGen! : string; 
+    descriptionGen? : string | null ;
 } 

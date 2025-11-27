@@ -1,10 +1,10 @@
 <div class="container">
     <div class="col-sm-4 col-md-4 col-lg-4 mb-4">
         <label>Genres</label>
-        <select class="form-control form-control-lg" id="idgen" name="idgen" [(ngModel)]="IdGenre" (change)="onChange()">
-                @for(gen of genres; track gen.idgen)
+        <select class="form-control form-control-lg" id="idGen" name="idGen" [(ngModel)]="IdGenre" (change)="onChange()">
+                @for(gen of genres; track gen.idGen)
                 {
-                    <option [value]="gen.idgen"> {{gen.nomgen}} </option>
+                     <option [value]="gen.idGen">{{gen.nomGen}}</option>
                 }
         </select>
     </div>
@@ -24,20 +24,20 @@
                     </tr>
                     }
                 </thead>
-                @for (movie of films; track movie.nom)
+                @for (movie of films; track movie.nomFilm)
                 {
                 <tbody>
                     <tr>
                         <td>{{$index+1}}</td>
-                        <td>{{movie.id}}</td>
-                        <td>{{movie.nom}}</td>
-                        <td>{{movie.genre.nomgen}}</td>
-                        <td>{{movie.datesortie | date:'dd/MM/yyyy'}}</td>
-                        <td>{{movie.rating}}</td>
+                        <td>{{movie.idFilm}}</td>
+                        <td>{{movie.nomFilm}}</td>
+                        <td>{{movie.genre.nomGen}}</td>
+                        <td>{{movie.dateSortie | date:'dd/MM/yyyy'}}</td>
+                        <td>{{movie.rateFilm}}</td>
                         @if (authService.isAdmin())
                         {
                             <td><a class="btn btn-danger" (click)="supprimerFilm(movie)">Supprimer</a></td>  
-                            <td><a class="btn btn-success" [routerLink]="['/update-film',movie.id]">Modifier</a></td>
+                            <td><a class="btn btn-success" [routerLink]="['/update-film',movie.idFilm]">Modifier</a></td>
                         }
                     </tr>
                 </tbody>

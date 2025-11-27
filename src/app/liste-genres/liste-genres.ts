@@ -13,27 +13,44 @@ import { Film } from '../model/film.model';
 })
 export class ListeGenres implements OnInit { 
 
-  genres! : Genre[]; 
+  genres: Genre[] = []; 
 
-  updatedGen:Genre = {"idgen":0,"nomgen":""};
+  updatedGen:Genre = {"idGen":0,"nomGen":""};
 
   ajout: boolean = true;
 
   constructor(private filmService : FilmService) { } 
 
-  ngOnInit(): void {
-  this.genres = this.filmService.listeGenres();
-  console.log(this.genres);
-  } 
+  /*ngOnInit(): void {
+    this.loadGenres();
+  } */
+  ngOnInit(): void { 
+    this.filmService.listeGenres(). 
+      subscribe(gens => {this.genres = gens._embedded.genres; 
+        console.log(gens);}); 
+} 
+   
+
+  loadGenres(): void {
+    this.filmService.listeGenres().subscribe(wrapper => {
+      this.genres = wrapper._embedded.genres;
+        console.log(this.genres);});
+  }
 
   genreUpdated(genre: Genre) {
-    this.filmService.ajouterGenre(genre);
-    this.genres = this.filmService.listeGenres();
+    console.log("Genre updated event ",genre);
+    this.filmService.ajouterGenre(genre).subscribe(() => {
+       this.chargerCategories();});
   }
 
   updateGen(gen:Genre) { 
     this.updatedGen=gen; 
-    this.ajout = false;
+      this.ajout = false;
   }
 
+  chargerCategories(){ 
+    this.filmService.listeGenres(). 
+      subscribe(gens => {this.genres = gens._embedded.genres; 
+        console.log(gens);}); 
+} 
 }

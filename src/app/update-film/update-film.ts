@@ -28,51 +28,37 @@ export class UpdateFilm implements OnInit{
 
   ngOnInit(): void {
     
-    this.genres= this.filmService.listeGenres();
-    this.currentFilm = this.filmService.consulterFilm(this.activatedRoute.snapshot.params['id']); 
-    this.updateGenId=this.currentFilm.genre.idgen!;
+    this.filmService.listeGenres().subscribe(gens => {
+    this.genres = gens._embedded.genres;});
 
-    console.log(this.activatedRoute.snapshot.params['id']);
-    console.log(this.currentFilm);
+    this.filmService.consulterFilm(this.activatedRoute.snapshot.params['idFilm'])
+      .subscribe(fil => {
+        this.currentFilm = fil;  
 
-    const date=new Date(this.currentFilm.datesortie);
-    const newDate=date.toLocaleDateString('en-CA'); //pour ne pas avoir un problem avec "TimeZone"
-    
+    //this.updateGenId = this.currentFilm.genre.idGen!; 
+
+    const date = new Date(this.currentFilm.dateSortie);
+    const newDate = date.toISOString().split('T')[0]; 
+
     this.myForm = this.formBuilder.group({
-      id : [this.currentFilm.id, [Validators.required]],
-      nom : [this.currentFilm.nom, [Validators.required]],
-      genreId : [this.currentFilm.genre.idgen, [Validators.required]],
-      datesortie : [newDate, [Validators.required]],
-      rating : [this.currentFilm.rating, [Validators.max(10)]],
-      email : [this.currentFilm.email, [Validators.required , Validators.email]],
+      nomFilm : [this.currentFilm.nomFilm, [Validators.required]],
+      genreId : [this.currentFilm.genre.idGen, [Validators.required]],
+      dateSortie : [newDate, [Validators.required]],
+      rateFilm : [this.currentFilm.rateFilm, [Validators.max(10)]],});});
+
+  }
+
+  updateFilm() { 
+    const formValues = this.myForm.value;
+    this.currentFilm.nomFilm = formValues.nomFilm;
+    this.currentFilm.dateSortie = new Date(formValues.dateSortie);
+    this.currentFilm.rateFilm = formValues.rateFilm;
+    this.currentFilm.genre = this.genres.find(gen => gen.idGen === +formValues.genreId)!;
+
+    this.filmService.updateFilm(this.currentFilm).subscribe(() => { 
+      this.router.navigate(['films']); 
     });
   }
 
-  /* updateFilm()
-  {
-    
-    this.currentFilm.genre= this.filmService.consulterGenre(this.updateGenId)
-    this.filmService.updateFilm(this.currentFilm); 
-    this.router.navigate(['films']);
+} 
 
-    console.log(this.currentFilm);
-  } */
-
-  updateFilm() 
-  {
-    const formValues = this.myForm.value;
-
-    this.currentFilm.id = formValues.id;
-    this.currentFilm.nom = formValues.nom;
-    this.currentFilm.datesortie = formValues.datesortie;
-    this.currentFilm.rating = formValues.rating;
-    this.currentFilm.email = formValues.email;
-    this.currentFilm.genre = this.filmService.consulterGenre(formValues.genreId);
-
-    this.filmService.updateFilm(this.currentFilm); 
-    this.router.navigate(['films']);
-
-    console.log(this.currentFilm);
-  }
-
-}

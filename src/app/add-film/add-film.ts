@@ -11,6 +11,7 @@ import { Genre } from '../model/genre.model';
   templateUrl: './add-film.html',
   styleUrl: './add-film.css'
 })
+
 export class AddFilm  implements OnInit
 {
   //newFilm! : Film; 
@@ -24,54 +25,31 @@ export class AddFilm  implements OnInit
 
   constructor(private filmService : FilmService,
               private router : Router ,
-            private formBuilder: FormBuilder) {}
+              private formBuilder: FormBuilder) {}
 
-  ngOnInit(): void {
-    this.genres = this.filmService.listeGenres();
+  ngOnInit(): void { 
+    this.filmService.listeGenres()
+      .subscribe(gens => {console.log(gens);
+        this.genres = gens._embedded.genres;}); 
 
     this.myForm = this.formBuilder.group({
-
-      id : ['',[Validators.required]],
-      nom : ['',[Validators.required]],
+      nomFilm : ['',[Validators.required]],
       genreId : [null,[Validators.required]],
-      datesortie : ['',[Validators.required]],
-      rating : ['',[Validators.max(10)]],
-      email :['',[Validators.required , Validators.email]],
+      dateSortie : ['',[Validators.required]],
+      rateFilm : ['',[Validators.max(10)]],
     });
-  }
+  } 
 
-  /* addFilm() //old version
-  {
-    const id = this.myForm.value.genreId;
-    this.newFilm.genre = this.filmService.consulterGenre(id);
+  addFilm() { 
+    const formValues=this.myForm.value;
 
+    this.newFilm.nomFilm = formValues.nomFilm;
+    this.newFilm.dateSortie = new Date(formValues.dateSortie);
+    this.newFilm.rateFilm = formValues.rateFilm;
+    this.newFilm.genre = this.genres.find(gen => gen.idGen == formValues.genreId)!; 
 
-    this.newGenre = this.filmService.consulterGenre(this.newIdgenre);
-     this.newFilm.genre = this.newGenre; 
-    this.filmService.ajouterFilm(this.newFilm); 
-    //this.message="le film "+this.newFilm.nom+" a été ajouté a votre TUDUM-LIST";
-    this.router.navigate(['films']);
-
-    console.log(this.newFilm); 
-  } */
-
-  addFilm() 
-  {
-    const formValues = this.myForm.value;
-
-    this.newFilm= 
-    {
-      id: formValues.id,
-      nom: formValues.nom,
-      datesortie: formValues.datesortie,
-      rating: formValues.rating,
-      email: formValues.email,
-      genre: this.filmService.consulterGenre(formValues.genreId)
-    };
-
-    this.filmService.ajouterFilm(this.newFilm);
-    this.router.navigate(['films']);
-    console.log(this.newFilm);
-}
-
+    this.filmService.ajouterFilm(this.newFilm).subscribe(fil => { 
+      console.log(fil); 
+        this.router.navigate(['films']);}); 
+  }    
 }

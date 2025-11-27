@@ -1,19 +1,29 @@
 import { Injectable } from '@angular/core';
 import { Film } from '../model/film.model';
 import { Genre } from '../model/genre.model';
+import { Observable , of} from 'rxjs'; 
+import { HttpClient, HttpHeaders } from '@angular/common/http'; 
+import { ListeGenres } from '../liste-genres/liste-genres';
+import { GenreWrapper } from '../model/genreWrapped.model';
+
+const httpOptions = { headers: new HttpHeaders( {'Content-Type': 'application/json'}) }; //informer l'angular qu'on envoie du json
 
 @Injectable({
   providedIn: 'root'
 })
-export class FilmService {
+
+export class FilmService { 
+  apiURL: string = 'http://localhost:8090/films/api'; 
+  apiURLGen: string = 'http://localhost:8090/films/gen'; 
 
   films! : Film[]; //un tableau de films
   genres! : Genre[];
   filmsRecherche! : Film[];
 
-  constructor()
-  {
-    this.genres = [
+  constructor(private http : HttpClient) { 
+    console.log("création du serviec film!");
+
+    /* this.genres = [
       {idgen : 1 , nomgen : "Rom-Com"},
       {idgen : 2 , nomgen : "Satire"},
       {idgen : 3 , nomgen : "Horreur"},
@@ -38,83 +48,68 @@ export class FilmService {
       {id : 3 , nom : "The Conjuring" , genre : {idgen : 3 , nomgen : "Horreur"} , datesortie : new Date("07/19/2013") , rating : 6.8 , email : "thesafran_company@gmail.com"},
       {id : 212 , nom : "The Platform" , genre : {idgen : 5 , nomgen : "Thriller"} , datesortie : new Date("03/20/2019") , rating : 7 , email : "basqueFilms@gmail.com"},
       {id: 40 , nom: "Black Panther:Wakanda Forever" , genre: { idgen: 9, nomgen: "Action" } , datesortie: new Date("11/11/2022") , rating: 7.2 , email: "contact@marvel.com"},
-      {id: 19 , nom: "Avatar 2:The Way of Water" , genre: { idgen: 7,nomgen: "Sci-fi"} , datesortie: new Date("12/16/2022") , rating: 7.8 , email: "20thcenturystudios.com"},
-      
-      
-    ];
-  }
+      {id: 19 , nom: "Avatar 2:The Way of Water" , genre: { idgen: 7,nomgen: "Sci-fi"} , datesortie: new Date("12/16/2022") , rating: 7.8 , email: "20thcenturystudios.com"},  
+    ]; */
+   } 
+    listeFilm(): Observable<Film[]>{ 
+    return this.http.get<Film[]>(this.apiURL); 
+    }
 
-  listeFilm():Film[] { 
-      return this.films; 
-  } 
+    ajouterFilm( fil: Film):Observable<Film>{ 
+      return this.http.post<Film>(this.apiURL, fil, httpOptions); 
+    } 
 
-   ajouterFilm( prod: Film){ 
-      this.films.push(prod); 
-  } 
-
-   supprimerFilm( fil: Film) //on cherche la position et on supprime avec slice 
-   { 
-    const index = this.films.indexOf(fil, 0); 
-      if (index > -1) { 
-        this.films.splice(index, 1); 
-      } 
+   supprimerFilm(id:number): Observable<any>{ 
+     const url = `${this.apiURL}/${id}`; 
+      return this.http.delete(url, httpOptions); 
+          } 
       //ou Bien 
       /*  this.films.forEach((cur, index) => { 
          if(fil.nom === cur.nom) { 
                this.films.splice(index, 1);   
             } 
       }); */ 
-    }
+    
 
-    consulterFilm(id:number): Film
-    {     
-      return this.films.find(f => f.id == id)!; 
+    consulterFilm(id:number): Observable<Film> { 
+      const url = `${this.apiURL}/${id}`; 
+      return this.http.get<Film>(url); 
+      }
+
+    updateFilm(fil :Film) : Observable<Film> 
+    {   
+        return this.http.put<Film>(`${this.apiURL}/${fil.idFilm}`, fil, httpOptions); 
     } 
 
-    updateFilm( fil: Film) 
-    { 
-      const index = this.films.indexOf(fil, 0); //on cherche la position de film a modifier
-      if (index > -1) 
-      { 
-        this.films.splice(index, 1); //on supprime le film 
-        this.films.splice(index,0,fil); //on inserer le new film
-      } 
-    } 
-
-    listeGenres():Genre[] 
-    { 
-      return this.genres; 
+    listeGenres():Observable<GenreWrapper> { 
+      return this.http.get<GenreWrapper>(this.apiURLGen); 
     } 
 
     consulterGenre(id:number): Genre
     {     
-      return this.genres.find(gen => gen.idgen  == id)!; 
+      return this.genres.find((gen:Genre) => gen.idGen  == id)!; 
     } 
 
-    rechercheParGenre(idgen : number) : Film[]
-    {
-      this.filmsRecherche = [];
-      this.films.forEach((cur,index) => 
-        {
-          if (idgen == cur.genre.idgen)
-          {
-            console.log("cur "+cur);
-            this.filmsRecherche.push(cur);
-          }
-        });
-        return this.filmsRecherche;
-    }
+   rechercherParGenre(idGen: number):Observable< Film[]> { 
+            const url = `${this.apiURL}/filsgen/${idGen}`; 
+            return this.http.get<Film[]>(url); 
+              } 
 
-    rechercherParNom(nom: string): Film[] 
-    {
-      return this.films.filter(f => f.nom.toLowerCase().includes(nom.toLowerCase()));
-    } 
+    rechercherParNom(nom: string):Observable< Film[]> { 
+            const url = `${this.apiURL}/filsByName/${nom}`; 
+              return this.http.get<Film[]>(url); 
+           }
 
-    ajouterGenre(genre: Genre): Genre[] {
-      const existe = this.genres.some(g => g.idgen === genre.idgen);
+    /*ajouterGenre(genre: Genre): Observable<Genre[]> {
+      const existe = this.genres.some(g => g.idGen === genre.idGen);
       if (!existe) {
         this.genres.push(genre);
       }
-      return this.genres;
-    }
-}
+      return of(this.genres);
+    }*/
+
+    ajouterGenre( gen: Genre):Observable<Genre>{ 
+      return this.http.post<Genre>(this.apiURLGen, gen, httpOptions); 
+    } 
+
+  }

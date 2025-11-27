@@ -14,7 +14,7 @@ export const routes: Routes = [
 
     {path: "films", component : Films},
     {path: "add-film", component : AddFilm ,  canActivate:[filmGuard]},
-    {path: "update-film/:id", component : UpdateFilm},
+    {path: "update-film/:idFilm", component : UpdateFilm},
     {path: "rechercheParGenre", component : RechercheParGenre},
     {path: "rechercheParNom", component : RechercheParNom},
     {path: "register", component : Register}, 

@@ -5,66 +5,43 @@
     <form [formGroup]="myForm" (ngSubmit)="addFilm()">
 
         <div class="col-sm-2 col-md-2 col-lg-2">
-            <label>Id</label>
-            <input type="text" formControlName="id" name="id" class="form-control">
-        </div>
-        @if (myForm.controls['id'].hasError('required') && myForm.controls['id'].touched)
-        {
-            <span class="text-danger">l'identifiant est obligatoire</span>
-        }
-
-        <div class="col-sm-2 col-md-2 col-lg-2">
             <label>Nom</label>
-            <input type="text" formControlName="nom" name="nom" class="form-control">
+            <input type="text" formControlName="nomFilm" name="nomFilm" class="form-control">
         </div>
-        @if (myForm.controls['nom'].hasError('required') && myForm.controls['nom'].touched)
+        @if (myForm.controls['nomFilm'].hasError('required') && myForm.controls['nomFilm'].touched)
         {
             <span class="text-danger">le nom est obligatoire</span>
         }
 
         <div class="col-sm-4 col-md-4 col-lg-4">
             <label>Genre</label>
-            <select class="form-control form-control-lg" id="idgen" name="idgen" formControlName="genreId">
-                @for(gen of genres; track gen.idgen){
-                <option [value]="gen.idgen"> {{gen.nomgen}} </option>
+            <select class="form-control form-control-lg" id="idGen" name="idGen" formControlName="genreId">
+                @for(gen of genres; track gen.idGen){
+                <option [value]="gen.idGen"> {{gen.nomGen}} </option>
                 }
             </select>
         </div>
 
         <div class="col-sm-4 col-md-4 col-lg-4">
             <label>Date de Sortie</label>
-            <input type="date" formControlName="datesortie" name="datesortie" class="form-control">
+            <input type="date" formControlName="dateSortie" name="dateSortie" class="form-control">
         </div>
-        @if (myForm.controls['datesortie'].hasError('required') && myForm.controls['datesortie'].touched)
+        @if (myForm.controls['dateSortie'].hasError('required') && myForm.controls['dateSortie'].touched)
         {
             <span class="text-danger">la date est obligatoire</span>
         }
 
         <div class="col-sm-2 col-md-2 col-lg-2">
             <label>IMDb</label>
-            <input type="number" formControlName="rating" name="rating" class="form-control">
+            <input type="number" formControlName="rateFilm" name="rateFilm" class="form-control">
         </div>
-        @if (myForm.controls['rating'].hasError('max') && myForm.controls['rating'].touched)
+        @if (myForm.controls['rateFilm'].hasError('max') && myForm.controls['rateFilm'].touched)
         {
             <span class="text-danger">le rating ne peut pas depasser 10</span>
         }
-        
-
-        <div class="col-sm-2 col-md-2 col-lg-2">
-            <label>e-mail</label>
-            <input type="email" formControlName="email" name="email" class="form-control">
-        </div>
-        @if (myForm.controls['email'].hasError('required') && myForm.controls['email'].touched)
-        {
-            <span class="text-danger">le mail est obligatoire</span>
-        }
-        @if (myForm.controls['email'].hasError('email') && myForm.controls['email'].touched)
-        {
-            <span class="text-danger">le mail non valide</span>
-        }
 
         <div class="mt-2">
-            <button type="submit" [disabled]="myForm.invalid" (click)="addFilm()" class="btn btn-success">Ajouter</button>
+            <button type="submit" [disabled]="myForm.invalid"  class="btn btn-success">Ajouter</button>
         </div>
     </form>
 </div>

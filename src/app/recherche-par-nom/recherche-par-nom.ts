@@ -25,51 +25,52 @@ export class RechercheParNom implements OnInit
   allFilms! : Film[]; 
   searchTerm!: string; 
 
-  SearchTerm! : string;
    
   constructor(private filmService : FilmService,
               public authService : Auth,
               private router : Router
   ) {} 
  
-  /* ngOnInit(): void 
-  {
-    this.filmService.listeFilm().subscribe(fil => { 
-      console.log(fil); 
-      this.films = fil; 
-      });
-  }  */
 
   ngOnInit(): void {
-      this.allFilms = this.filmService.listeFilm(); // récupère tous les films
-  this.films = [...this.allFilms];
+      this.filmService.listeFilm().subscribe(f => {
+      this.allFilms = f;
+      this.films = [...this.allFilms];
+      });
   }
  
-  /* rechercherFilms(){ 
-    this.filmService.rechercherParNom(this.nomFilm).subscribe((fil:Film[]) => { 
-      console.log(fil); 
-      this.films=fil;}); 
-  }  */
 
-  rechercherFilms(): void 
-  {
-    this.films = this.filmService.rechercherParNom(this.nomFilm);
+   rechercherFils(){ 
+    this.filmService.rechercherParNom(this.nomFilm). 
+    subscribe(fils => { 
+      console.log(fils); 
+      this.films=fils;}); 
   }
 
   onKeyUp(filterText : string)
   { 
-    this.films = this.allFilms.filter(item => item.nom.toLowerCase().includes(filterText)); 
+    this.films = this.allFilms.filter(item => item.nomFilm.toLowerCase().includes(filterText)); 
   } 
 
-  supprimerFilm(f: Film) 
-  { 
-    console.log(f); 
-    let conf = confirm("Etes-vous sûr ?"); 
-      if (conf) 
-        this.filmService.supprimerFilm(f);
-        this.films = this.filmService.rechercheParGenre(this.IdGenre); //pour actualiser le tab automatiquement
-        this.router.navigate(['films']); //pour retourner a la page films des la suppression
-      } 
+  supprimerFilm(f: Film) { 
+  console.log(f); 
+  let conf = confirm("Etes-vous sûr ?"); 
+  if (conf) {
+    this.filmService.supprimerFilm(f.idFilm).subscribe(() => {
+      if (this.IdGenre) {
+        // on récupère les films par genre après suppression
+        this.filmService.rechercherParGenre(this.IdGenre).subscribe(fils => {
+          this.films = fils;
+        });
+      } else {
+        // si pas de genre sélectionné, on supprime juste du tableau local
+        this.films = this.allFilms.filter(film => film.idFilm !== f.idFilm);
+      }
+    });
+  }
+  this.router.navigate(['films']); // pour retourner à la page films après suppression
+}
+
 
    updateFilm( fil: Film) 
     { 

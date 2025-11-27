@@ -15,12 +15,12 @@
                         <th>Nom Genres</th> 
                     </tr> 
                 </thead> 
-            @for(gen of genres; track gen.idgen) 
+            @for(gen of genres; track gen.idGen) 
                { 
                 <tbody > 
                     <tr> 
-                        <td>{{gen.idgen}}</td> 
-                        <td>{{gen.nomgen}}</td> 
+                        <td>{{gen.idGen}}</td> 
+                        <td>{{gen.nomGen}}</td> 
                         <td><a class="btn btn-success" (click)="updateGen(gen)">Éditer</a></td>
                      </tr> 
                 </tbody> 
