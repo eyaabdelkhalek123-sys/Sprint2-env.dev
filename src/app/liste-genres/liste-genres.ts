@@ -40,7 +40,10 @@ export class ListeGenres implements OnInit {
   genreUpdated(genre: Genre) {
     console.log("Genre updated event ",genre);
     this.filmService.ajouterGenre(genre).subscribe(() => {
-       this.chargerCategories();});
+       this.chargerGenres();
+       this.updatedGen = { idGen: 0, nomGen: "" }; // vider le formulaire
+       this.ajout = true;
+      });
   }
 
   updateGen(gen:Genre) { 
@@ -48,7 +51,7 @@ export class ListeGenres implements OnInit {
       this.ajout = false;
   }
 
-  chargerCategories(){ 
+  chargerGenres(){ 
     this.filmService.listeGenres(). 
       subscribe(gens => {this.genres = gens._embedded.genres; 
         console.log(gens);}); 

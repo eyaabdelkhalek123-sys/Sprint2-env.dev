@@ -27,6 +27,14 @@ export class UpdateFilm implements OnInit{
             private formBuilder: FormBuilder) {}
 
   ngOnInit(): void {
+
+    this.myForm = this.formBuilder.group({
+    idFilm: [''],
+    nomFilm: ['', Validators.required],
+    genreId: ['', Validators.required],
+    dateSortie: ['', Validators.required],
+    rateFilm: ['', Validators.max(10)],
+  });
     
     this.filmService.listeGenres().subscribe(gens => {
     this.genres = gens._embedded.genres;});
@@ -35,7 +43,7 @@ export class UpdateFilm implements OnInit{
       .subscribe(fil => {
         this.currentFilm = fil;  
 
-    //this.updateGenId = this.currentFilm.genre.idGen!; 
+    this.updateGenId = this.currentFilm.genre.idGen!; 
 
     const date = new Date(this.currentFilm.dateSortie);
     const newDate = date.toISOString().split('T')[0]; 

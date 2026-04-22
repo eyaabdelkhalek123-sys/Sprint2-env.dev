@@ -13,7 +13,7 @@ const httpOptions = { headers: new HttpHeaders( {'Content-Type': 'application/js
 })
 
 export class FilmService { 
-  apiURL: string = 'http://localhost:8090/films/api'; 
+  apiURL: string = 'http://localhost:8090/films/api';
   apiURLGen: string = 'http://localhost:8090/films/gen'; 
 
   films! : Film[]; //un tableau de films
@@ -51,35 +51,26 @@ export class FilmService {
       {id: 19 , nom: "Avatar 2:The Way of Water" , genre: { idgen: 7,nomgen: "Sci-fi"} , datesortie: new Date("12/16/2022") , rating: 7.8 , email: "20thcenturystudios.com"},  
     ]; */
    } 
-    listeFilm(): Observable<Film[]>{ 
-    return this.http.get<Film[]>(this.apiURL); 
+    listeFilm(): Observable<Film[]> {
+    return this.http.get<Film[]>(this.apiURL + '/all'); 
     }
 
     ajouterFilm( fil: Film):Observable<Film>{ 
       return this.http.post<Film>(this.apiURL, fil, httpOptions); 
     } 
 
-   supprimerFilm(id:number): Observable<any>{ 
-     const url = `${this.apiURL}/${id}`; 
-      return this.http.delete(url, httpOptions); 
-          } 
-      //ou Bien 
-      /*  this.films.forEach((cur, index) => { 
-         if(fil.nom === cur.nom) { 
-               this.films.splice(index, 1);   
-            } 
-      }); */ 
+   supprimerFilm(id: number): Observable<any> {
+  return this.http.delete(`${this.apiURL}/delfil/${id}`, httpOptions);
+}
     
 
-    consulterFilm(id:number): Observable<Film> { 
-      const url = `${this.apiURL}/${id}`; 
-      return this.http.get<Film>(url); 
-      }
+    consulterFilm(id: number): Observable<Film> {
+  return this.http.get<Film>(`${this.apiURL}/getbyid/${id}`);
+}
 
-    updateFilm(fil :Film) : Observable<Film> 
-    {   
-        return this.http.put<Film>(`${this.apiURL}/${fil.idFilm}`, fil, httpOptions); 
-    } 
+    updateFilm(fil: Film): Observable<Film> {
+  return this.http.put<Film>(`${this.apiURL}/updatefil/${fil.idFilm}`, fil, httpOptions);
+}
 
     listeGenres():Observable<GenreWrapper> { 
       return this.http.get<GenreWrapper>(this.apiURLGen); 
