@@ -2,6 +2,11 @@
     <div class="row justify-content-md-center">
         <div class="col-md-4">
             <form [formGroup]="myForm">
+                @if (err) {
+                    <div class="alert alert-danger">
+                        <strong>{{err}}</strong>
+                    </div>
+                }
                 <div class="form-group">
                     <label>Nom Utilisateur :</label>
                     <input type="text" name="username" class="form-control" formControlName="username" >
@@ -62,8 +67,8 @@
                         </span> 
                     }
                 </div>
-                <button type="button" [disabled]="myForm.invalid" class="btn btn-success">S'insrire</button>
-                <p>vous avez un compte? <a routerLink="/login">se connecter</a></p>
+                <button type="button" [disabled]="myForm.invalid" class="btn btn-success" (click)="onRegister()">S'insrire</button>
+                <p>vous avez un compte? <a routerLink="/login">se connecter </a></p>
             </form>
         </div>
     </div>

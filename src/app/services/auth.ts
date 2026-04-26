@@ -9,8 +9,8 @@ import { JwtHelperService } from '@auth0/angular-jwt';
 })
 export class Auth {
 
-  users: User[] = [{ "username": "admin", "password": "123", "roles": ['ADMIN'] },
-  { "username": "eya", "password": "123", "roles": ['USER'] }];
+  /*users: User[] = [{ "username": "admin", "password": "123", "roles": ['ADMIN'] },
+  { "username": "eya", "password": "123", "roles": ['USER'] }];*/
 
   public loggedUser!: string;
   public isloggedIn: Boolean = false;
@@ -20,8 +20,12 @@ export class Auth {
   token!:string; 
   private helper = new JwtHelperService();
 
+  public regitredUser : User = new User(); 
+
   constructor(private router: Router,
-              private http : HttpClient) { }
+              private http : HttpClient) {
+        this.loadToken();
+               }
 
   login(user : User) { 
     return this.http.post<User>(this.apiURL+'/login', user , {observe:'response'}); 
@@ -41,25 +45,48 @@ export class Auth {
     this.loggedUser = decodedToken.sub;
   }
 
-  loadToken() {
+  /*loadToken() {
     this.token = localStorage.getItem('jwt')!;
     this.decodeJWT();
-  }
+  }*/
+
+    loadToken() {
+    const jwt = localStorage.getItem('jwt');
+      if (jwt && jwt !== 'null') {
+        this.token = jwt;
+        this.isloggedIn = true;
+        this.decodeJWT();
+      } 
+      else {
+        this.token = undefined!;
+        this.isloggedIn = false;
+      }
+}
   
   getToken():string { 
     return this.token; 
   } 
 
-  logout() {
+  /*logout() {
     this.isloggedIn = false;
     this.loggedUser = undefined!;
     this.roles = undefined!;
     localStorage.removeItem('loggedUser');
     localStorage.setItem('isloggedIn', String(this.isloggedIn));
     this.router.navigate(['/login']);
-  }
+  }*/
 
-  SignIn(user: User): Boolean {  //verifie le user
+    logout() {
+      this.isloggedIn = false;
+      this.loggedUser = undefined!;
+      this.roles = undefined!;
+      localStorage.removeItem('loggedUser');
+      localStorage.removeItem('isloggedIn');
+      localStorage.removeItem('jwt');        // ← AJOUTER cette ligne
+      this.router.navigate(['/login']);
+    }
+
+  /*SignIn(user: User): Boolean {  //verifie le user
     let validUser: Boolean = false;
     this.users.forEach((curUser) => {
       if (user.username == curUser.username && user.password == curUser.password) {
@@ -73,7 +100,7 @@ export class Auth {
     });
 
     return validUser;
-  }
+  }*/
 
   isAdmin(): Boolean {
     if (!this.roles) //this.roles== undefiened 
@@ -81,18 +108,35 @@ export class Auth {
     return (this.roles.indexOf('ADMIN') > -1);
   }
 
-  setLoggedUserFromLocalStorage(login: string) {
+  /*setLoggedUserFromLocalStorage(login: string) {
     this.loggedUser = login;
     this.isloggedIn = true;
     this.getUserRoles(login);
-  }
+  }*/
 
-  getUserRoles(username: string) {
+  /*getUserRoles(username: string) {
     this.users.forEach((curUser) => {
       if (curUser.username == username) {
         this.roles = curUser.roles;
       }
     });
-  }
+  }*/
+
+    registerUser(user :User){ 
+      return this.http.post<User>(this.apiURL+'/register', user, 
+      {observe:'response'}); 
+    } 
+
+    setRegistredUser(user : User){ 
+  this.regitredUser=user; 
+} 
+ 
+  getRegistredUser(){ 
+    return this.regitredUser; 
+  } 
+
+  validateEmail(code : string){ 
+return this.http.get<User>(this.apiURL+'/verifyEmail/'+code); 
+} 
 
 }

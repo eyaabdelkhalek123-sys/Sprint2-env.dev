@@ -21,7 +21,9 @@
             <li><a class="dropdown-item" routerLink="/films" >Lister</a></li> 
             <li><a class="dropdown-item"  routerLink="/rechercheParGenre" >Recherche Par Genre</a></li> 
             <li><a class="dropdown-item"  routerLink="/rechercheParNom" >Recherche Par Nom</a></li> 
-            <li><a class="dropdown-item"  routerLink="/listeGenres" >Liste des Genres</a></li>
+            @if(authService.isAdmin()) { 
+              <li><a class="dropdown-item"  routerLink="/listeGenres" >Liste des Genres</a></li>        
+                            }
           </ul> 
         </li> 
       </ul> 

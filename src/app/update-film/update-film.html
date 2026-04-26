@@ -15,7 +15,7 @@
         </div>
         @if (myForm.controls['nomFilm'].hasError('required') && myForm.controls['nomFilm'].touched)
         {
-            <span class="text-danger">le nom est obligatoire</span>
+        <span class="text-danger">le nom est obligatoire</span>
         }
 
         <div class="col-sm-4 col-md-4 col-lg-4">
@@ -33,7 +33,7 @@
         </div>
         @if (myForm.controls['dateSortie'].hasError('required') && myForm.controls['dateSortie'].touched)
         {
-            <span class="text-danger">la date est obligatoire</span>
+        <span class="text-danger">la date est obligatoire</span>
         }
 
         <div class="col-sm-2 col-md-2 col-lg-2">
@@ -42,9 +42,9 @@
         </div>
         @if (myForm.controls['rateFilm'].hasError('max') && myForm.controls['rateFilm'].touched)
         {
-            <span class="text-danger">le rating ne peut pas depasser 10</span>
+        <span class="text-danger">le rating ne peut pas depasser 10</span>
         }
-        
+
 
         <!-- <div class="col-sm-2 col-md-2 col-lg-2">
             <label>e-mail</label>
@@ -59,20 +59,68 @@
             <span class="text-danger">le mail non valide</span>
         } -->
 
+        <div class="col-sm-16 col-md-16 col-lg-16 mt-2">
+            <label class="mb-2">Changer le Poster :</label>
+            <input type="file" (change)="onImageUpload($event)" class="form-control">
+        </div>
+
+        @if (myImage) {
+        <div class="col-sm-16 col-md-16 col-lg-16">
+            <label class="mb-2">Poster</label>
+            <br>
+            <img [src]="myImage" class="card-img-top img-fluid rounded-start" style="width: 500px; height: 300px">
+        </div>
+        }
+
         <div class="mt-2">
-            <button type="submit" [disabled]="myForm.invalid"  class="btn btn-success">Modifier</button>
+            <button type="button" (click)="onAddImageFilm()" class="btn 
+                btn-success">Ajouter Poster</button>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Posters</th>
+                        </tr>
+                    </thead>
+                    @for(img of currentFilm.images; track img.idImage)
+                    {
+                    <tbody>
+                        <tr>
+                            <td><img class="card-img-top img-responsive"
+                                    src="{{'data:' + img.type + ';base64,' + img.image}}"
+                                    style="height :50px;width:100px"></td>
+                            <td style="width:20%"><a class="btn btn-danger" (click)="supprimerImage(img)">Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                    }
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-2">
+            <button type="submit" [disabled]="myForm.invalid" class="btn btn-success">Modifier</button>
         </div>
     </form>
 </div>
 
 <style>
-    .btn-success 
-    {
-        background-color: rgb(77, 98, 3); 
-        border-color: rgb(191, 255, 0);    
-        color: white;               
+    .btn-success {
+        background-color: rgb(77, 98, 3);
+        border-color: rgb(191, 255, 0);
+        color: white;
     }
 
-    .container 
-    { margin-top: 50px; }
+    .btn-danger {
+        background-color: rgb(139, 9, 9);
+        border-color: rgb(255, 0, 0);
+        color: white;
+    }
+
+    .container {
+        margin-top: 50px;
+    }
 </style>

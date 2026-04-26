@@ -3,23 +3,26 @@ import { User } from '../model/user.model';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../services/auth';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
   styles: ``
 })
 export class Login implements OnInit {
   user = new User();
-  erreur : boolean = false; 
-  err:number = 0; 
+  erreur: boolean = false;
+  err: number = 0;
 
-   constructor(private authService : Auth, 
-             private  router: Router) { } 
+  message: string = "login ou mot de passe erronés..";
+
+  constructor(private authService: Auth,
+    private router: Router) { }
 
   ngOnInit(): void {
-      
+
   }
 
   onLoggedin() {
@@ -29,8 +32,11 @@ export class Login implements OnInit {
         this.authService.saveToken(jwToken);
         this.router.navigate(['/']);
       },
-      error: (err: any) => {
+      error: (err) => {
         this.err = 1;
+        if (err.error.errorCause == 'disabled')
+          this.message = "Utilisateur désactivé, Veuillez contacter votre Administrateur";
+
       }
     });
   }

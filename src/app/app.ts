@@ -16,7 +16,7 @@ export class App implements OnInit{
   ) {} 
 
 
-  ngOnInit () { 
+  /*ngOnInit () { 
   let isloggedin: string; 
   let loggedUser:string; 
   
@@ -26,7 +26,32 @@ export class App implements OnInit{
       this.router.navigate(['/login']); 
   else 
    this.authService.setLoggedUserFromLocalStorage(loggedUser); 
-} 
+} */
+
+/*ngOnInit() {
+  const isloggedin = localStorage.getItem('isloggedIn');
+  const loggedUser = localStorage.getItem('loggedUser');
+
+  // Routes publiques : ne pas rediriger
+  const publicRoutes = ['/login', '/register', '/app-forbidden'];
+  const currentUrl = this.router.url;
+  const isPublic = publicRoutes.some(r => currentUrl.startsWith(r));
+
+  if (isloggedin === 'true' && loggedUser) {
+    this.authService.setLoggedUserFromLocalStorage(loggedUser);
+  } else if (!isPublic) {
+    this.router.navigate(['/login']); // redirige seulement si route privée
+  }
+}*/
+
+ngOnInit() {
+  // Laisser le guard gérer les redirections
+  // On restaure juste la session si le token existe
+  const jwt = localStorage.getItem('jwt');
+  if (jwt && jwt !== 'null') {
+    this.authService.loadToken();
+  }
+}
 
   onLogout()
   { 

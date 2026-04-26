@@ -4,6 +4,7 @@ import { Film } from '../model/film.model';
 import { FilmService } from '../services/film.service';
 import { Route, Router } from '@angular/router';
 import { Genre } from '../model/genre.model';
+import { Image } from '../model/image.model';
 
 @Component({
   selector: 'app-add-film',
@@ -23,6 +24,9 @@ export class AddFilm  implements OnInit
 
   myForm!: FormGroup; 
 
+  uploadedImage!: File; 
+  imagePath: any; 
+
   constructor(private filmService : FilmService,
               private router : Router ,
               private formBuilder: FormBuilder) {}
@@ -40,16 +44,37 @@ export class AddFilm  implements OnInit
     });
   } 
 
-  addFilm() { 
-    const formValues=this.myForm.value;
+  addFilm() {
+  if (this.myForm.invalid) return;
+  const formValues = this.myForm.value;
 
-    this.newFilm.nomFilm = formValues.nomFilm;
-    this.newFilm.dateSortie = new Date(formValues.dateSortie);
-    this.newFilm.rateFilm = formValues.rateFilm;
-    this.newFilm.genre = this.genres.find(gen => gen.idGen == formValues.genreId)!; 
+  this.newFilm.nomFilm = formValues.nomFilm;
+  this.newFilm.dateSortie = new Date(formValues.dateSortie);
+  this.newFilm.rateFilm = formValues.rateFilm;
+  this.newFilm.genre = this.genres.find(gen => gen.idGen == formValues.genreId)!;
 
-    this.filmService.ajouterFilm(this.newFilm).subscribe(fil => { 
-      console.log(fil); 
-        this.router.navigate(['films']);}); 
-  }    
+  // 1. Créer le film d'abord
+  this.filmService.ajouterFilm(this.newFilm).subscribe((filmCree: Film) => {
+    
+    if (this.uploadedImage) {
+      // 2. Uploader l'image liée au film créé
+      this.filmService.uploadImageFilm(
+        this.uploadedImage,
+        this.uploadedImage.name,
+        filmCree.idFilm
+      ).subscribe(() => {
+        this.router.navigate(['/films']);
+      });
+    } else {
+      this.router.navigate(['/films']);
+    }
+  });
+}
+   onImageUpload(event: any) { 
+      this.uploadedImage = event.target.files[0]; 
+       
+      var reader = new FileReader(); 
+      reader.readAsDataURL(this.uploadedImage); 
+      reader.onload = (_event) => {  this.imagePath = reader.result;    } 
+   } 
 }

@@ -9,18 +9,20 @@ import { Login } from './login/login';
 import { Forbidden } from './forbidden/forbidden';
 import { filmGuard } from './film-guard';
 import { ListeGenres } from './liste-genres/liste-genres';
+import { VerifEmail } from './verif-email/verif-email';
 
 export const routes: Routes = [
 
     {path: "films", component : Films},
     {path: "add-film", component : AddFilm ,  canActivate:[filmGuard]},
-    {path: "update-film/:idFilm", component : UpdateFilm},
+    {path: "update-film/:idFilm", component : UpdateFilm , canActivate:[filmGuard]},
     {path: "rechercheParGenre", component : RechercheParGenre},
     {path: "rechercheParNom", component : RechercheParNom},
     {path: "register", component : Register}, 
     {path: "login", component : Login }, 
     {path:  "app-forbidden", component : Forbidden}, 
-    {path: "listeGenres", component : ListeGenres}, 
+    {path: "listeGenres", component : ListeGenres , canActivate:[filmGuard]}, 
+    { path: "verif-email", component: VerifEmail },
     {path: "", redirectTo : "films" , pathMatch : "full"},  //direction vers films par defaut 
 
 ];

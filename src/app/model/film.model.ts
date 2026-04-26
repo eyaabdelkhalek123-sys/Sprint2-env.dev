@@ -1,4 +1,5 @@
 import { Genre } from "./genre.model";
+import { Image } from "./image.model";
 
 export class Film 
 { //export interface Film
@@ -7,4 +8,7 @@ export class Film
     genre! : Genre ;
     dateSortie! : Date;
     rateFilm! : number;
+    image! : Image ;
+    images: Image[] = [];
+    imageStr!:string ;
 } 

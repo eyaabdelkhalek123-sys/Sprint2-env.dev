@@ -2,18 +2,29 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { Auth } from '../services/auth';
 import { inject } from '@angular/core';
 
-export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(Auth);
-  const toExclude = '/login';
+const exclude_array: string[] = ['/login', '/register', '/verifyEmail'];
 
-  if (req.url.search(toExclude) === -1) {
-    let jwt = authService.getToken();
-    let reqWithToken = req.clone({
-      setHeaders: {
-        Authorization: 'Bearer ' + jwt  
-      }
-  });
-    return next(reqWithToken);
+function toExclude(url: string): boolean {
+  for (let i = 0; i < exclude_array.length; i++) {
+    if (url.search(exclude_array[i]) !== -1) {
+      return true;
+    }
   }
-  return next(req);
-};
+  return false;
+}
+
+
+export const tokenInterceptor : HttpInterceptorFn = (req, next) => { 
+  const authService = inject(Auth);   
+
+  if (!toExclude(req.url)) 
+  { 
+    let jwt = authService.getToken(); 
+    let reqWithToken = req.clone( { 
+    setHeaders: { Authorization : "Bearer "+jwt} 
+  }) 
+    return next(reqWithToken); 
+  }  
+    return next(req); 
+  } 
+
